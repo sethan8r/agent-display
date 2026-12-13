@@ -258,7 +258,7 @@ A 3D-printed desk stand, so the board sits like a real device instead of lying o
 [`enclosure/`](enclosure/): print files, drawings and an assembly guide.
 
 <p align="center">
-  <img src="enclosure/assembly/img/00_cover.png" width="640" alt="The assembled stand: a tilting frame with the board in it, tilt buttons on the sides">
+  <img src="enclosure/assembly/img_en/00_cover.png" width="640" alt="The assembled stand: a tilting frame with the board in it, tilt buttons on the sides">
 </p>
 
 - **Tilts from 90° to 45°** in 9° steps (90 / 81 / 72 / 63 / 54 / 45°). Press the two buttons on the sides, tilt the
@@ -271,8 +271,8 @@ A 3D-printed desk stand, so the board sits like a real device instead of lying o
 - Printed in PETG on an ordinary printer; each part can be a different colour.
 
 <p align="center">
-  <img src="enclosure/assembly/img/view_back.png" width="420" alt="Back view: the back panel on magnets and the cable exit">
-  <img src="enclosure/assembly/img/04_how_clutch_works.png" width="420" alt="The tilt lock: a toothed button in a toothed cheek">
+  <img src="enclosure/assembly/img_en/view_back.png" width="420" alt="Back view: the back panel on magnets and the cable exit">
+  <img src="enclosure/assembly/img_en/04_how_clutch_works.png" width="420" alt="The tilt lock: a toothed button in a toothed cheek">
 </p>
 
 **What to buy** (besides the plastic):
@@ -291,8 +291,8 @@ No bearings are needed: the tilt lock is printed plastic teeth plus the steel pi
 Step-by-step assembly, print settings and a troubleshooting table are in
 [`enclosure/assembly/ASSEMBLY.md`](enclosure/assembly/ASSEMBLY.md) (Russian) and in the picture booklet
 [`agent-display-stand_assembly_guide.pdf`](enclosure/assembly/agent-display-stand_assembly_guide.pdf).
-The pictures there are labelled in Russian, but they are easy to follow without the text. More in
-[`enclosure/README.md`](enclosure/README.md).
+The text is in Russian; the same pictures with English labels are in
+[`enclosure/assembly/img_en/`](enclosure/assembly/img_en/). More in [`enclosure/README.md`](enclosure/README.md).
 
 ## Hardware
 

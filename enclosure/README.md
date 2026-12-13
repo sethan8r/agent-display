@@ -5,7 +5,7 @@ USB-C cable going in from below. The screen tilts from 90° to 45° in 9° steps
 held by magnets, so it can be swapped for another one in a few seconds.
 
 <p align="center">
-  <img src="assembly/img/00_cover.png" width="640" alt="The assembled stand">
+  <img src="assembly/img_en/00_cover.png" width="640" alt="The assembled stand">
 </p>
 
 ## What is here
@@ -68,8 +68,9 @@ heights are in the assembly guide.
 
 ## Build it
 
-Open [`assembly/ASSEMBLY.md`](assembly/ASSEMBLY.md): the steps are short and every one has a picture (the labels on
-the pictures are Russian, the drawings speak for themselves).
+Open [`assembly/ASSEMBLY.md`](assembly/ASSEMBLY.md) (text in Russian): the steps are short and every one has a picture.
+The same pictures with English labels are in [`assembly/img_en/`](assembly/img_en/), in the order of the steps:
+`step01` … `step10`, then `use_tilt` and `use_remove_module`.
 
 ## Notes
 
