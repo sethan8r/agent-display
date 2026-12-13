@@ -411,7 +411,10 @@ void back_header(lv_obj_t* scr, const char* title) {
   if (title) lv_obj_align(text(h, title, 13, true, th().fg), LV_ALIGN_LEFT_MID, 84, 0);
 }
 
-void limit_col(lv_obj_t* f, int x, int w, const Limit& l, const char* name, bool stale) {
+void limit_col(lv_obj_t* f, int x, int w, const Limit& lim, const char* name, bool stale) {
+  // a window that ended over an hour ago says nothing about now (the plan may well have moved on): show "—", not "reset"
+  Limit l = lim;
+  if (l.has && snap.now >= l.reset + 3600) l.has = false;
   const Theme& t = th();
   uint32_t mut = stale ? t.dim : t.mut, fg = stale ? t.dim : t.fg;
   bool reset = !stale && l.has && snap.now >= l.reset;
@@ -849,7 +852,7 @@ String screen_key() {
   k += lost() ? 'L' : 'C';
   if (!have_snap) return k;
   k += snap.v; k += hhmm(snap.now); k += snap.fw_update; k += snap.sessions_more;
-  for (const Limit* l : {&snap.h5, &snap.d7}) { k += l->has; k += l->pct; k += snap.now >= l->reset; }
+  for (const Limit* l : {&snap.h5, &snap.d7}) { k += l->has; k += l->pct; k += snap.now >= l->reset; k += snap.now >= l->reset + 3600; }
   for (auto& s : snap.sessions) {
     k += s.id; k += s.name; k += s.status; k += s.wait_for; k += s.icon; k += s.action; k += s.ctx; k += s.tokens;
     k += time_text(s, false); k += (snap.now - s.started) / 60; k += s.model; k += s.dir; k += s.subagents_more;

@@ -158,6 +158,34 @@ class SessionFlow(unittest.TestCase):
         self.assertEqual((len(snap["sessions"]), snap["sessions_more"]), (20, 5))
         self.assertLess(len(json.dumps(snap, ensure_ascii=False).encode()), 32 * 1024)
 
+    def test_interrupt_ends_the_turn(self):
+        s = self.apply(ev("UserPromptSubmit", 1, prompt="x"), ev("Interrupt", 5, source="user", reason="stop"))
+        self.assertEqual(s[0]["status"], "idle")
+
+
+class HubBody(unittest.TestCase):
+    """A hook body over the old 1 MB limit must be read and answered, not reset (Edit hooks carry whole files)."""
+
+    def test_big_body_is_answered(self):
+        import http.client
+        import threading
+        import hub
+        hub.PORT = 47898
+        calls = []
+        stub = type("Stub", (), {"state": state.State(), "handle": lambda self, *a: calls.append(a)})()
+        srv = hub.serve(stub)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            for size in (100, 2_000_000):
+                c = http.client.HTTPConnection("127.0.0.1", 47898, timeout=2)
+                c.request("POST", "/hook", json.dumps({"hook_event_name": "PostToolUse", "x": "a" * size}))
+                r = c.getresponse()
+                self.assertEqual((r.status, r.read()), (200, b"{}"))
+            self.assertEqual(len(calls), 2)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

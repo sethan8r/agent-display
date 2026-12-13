@@ -107,19 +107,34 @@ class Hub:
         self.last_snapshot, self.empty_since = None, time.time()
         self.release_for = None  # set by POST /release: seconds to leave the port alone (a firmware update)
         self.bundled = bundled_firmware()
+        self.limits_file = os.path.join(data_dir(), "limits.json")
+        try:  # the status line only runs in a terminal: keep the last plan limits across hub restarts
+            with open(self.limits_file, encoding="utf-8") as f:
+                self.state.limits = json.load(f)
+        except (OSError, ValueError):
+            pass
+        self.saved_limits = dict(self.state.limits)
 
-    def handle(self, path, body, client_port):
+    def save_limits(self):
+        if self.state.limits != self.saved_limits:
+            self.saved_limits = dict(self.state.limits)
+            try:
+                with open(self.limits_file, "w", encoding="utf-8") as f:
+                    json.dump(self.saved_limits, f)
+            except OSError:
+                pass
+
+    def handle(self, path, body, hook_pid):
         with self.lock:
             s = self.state.status_line(body) if path == "/status" else self.state.event(body)
+            self.save_limits()
             if s and not s.pid:
                 if "pid" in body:  # from session_start.py / statusline.py: their Claude ancestor, or null if not found
                     pid = body["pid"]
                     if isinstance(pid, int) and 0 < pid < 1 << 32:
                         s.pid, s.pid_created = pid, body.get("pid_created")
-                elif path == "/hook":  # an HTTP hook: Claude Code itself is on the other end of this socket
-                    pid = procs.tcp_client_pid(client_port, PORT)
-                    if pid:
-                        s.pid, s.pid_created = pid, procs.created(pid)
+                elif hook_pid:  # an HTTP hook: Claude Code itself was on the other end of the socket
+                    s.pid, s.pid_created = hook_pid, procs.created(hook_pid)
                 if s.pid:
                     self.log.info("session %s is pid %s", s.id[:8], s.pid)
         self.changed.set()
@@ -174,19 +189,40 @@ def serve(hub):
             return host_ok and self.headers.get("Origin") in (None, "null")
 
         def do_POST(self):
-            size = int(self.headers.get("Content-Length") or 0)
             try:
-                body = json.loads(self.rfile.read(size) or b"{}") if size < 1 << 20 else None
+                size = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                size = 0
+            # always read the whole body, even one we throw away (an Edit hook carries whole files): closing a socket
+            # with unread data makes Windows reset it, and Claude Code reports "read ECONNRESET"
+            raw, left = [], size
+            while left > 0:
+                chunk = self.rfile.read(min(left, 65536))
+                if not chunk:
+                    break
+                left -= len(chunk)
+                if size < 1 << 22:  # shortcut: bodies over 4 MB are dropped unparsed, enough for any hook so far
+                    raw.append(chunk)
+            try:
+                body = json.loads(b"".join(raw) or b"{}") if size < 1 << 22 else None
             except ValueError:
                 body = None
+            ok = self.local() and isinstance(body, dict) and self.path in ("/hook", "/status")
+            # the PID lookup needs the client's socket alive: do it before answering
+            known = hub.state.sessions.get(body.get("session_id")) if ok else None
+            hook_pid = None
+            if ok and self.path == "/hook" and "pid" not in body and not (known and known.pid):
+                hook_pid = procs.tcp_client_pid(self.client_address[1], PORT)
+            reply = b"{}"
             self.send_response(200 if self.local() else 403)
             self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(reply)))  # the hook completes now, not after the work below
+            self.send_header("Connection", "close")
             self.end_headers()
-            self.wfile.write(b"{}")
-            # the hook's request completes when this returns (HTTP/1.0, no Content-Length), so the work under the
-            # lock stays tiny; it also keeps the socket open for the PID lookup and one session's hooks in order
-            if self.local() and isinstance(body, dict) and self.path in ("/hook", "/status"):
-                hub.handle(self.path, body, self.client_address[1])
+            self.wfile.write(reply)
+            self.wfile.flush()
+            if ok:
+                hub.handle(self.path, body, hook_pid)
             elif self.local() and isinstance(body, dict) and self.path == "/release":  # update_firmware.py
                 hub.release_for = max(0, min(int(body.get("seconds") or 0), 600))
                 hub.changed.set()

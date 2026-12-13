@@ -221,6 +221,9 @@ class State:
             else:
                 s.status, s.since, s.summary = "done", now, first_line(ev.get("last_assistant_message"))
             self._fallback_context(s, now)
+        elif name == "Interrupt":  # Esc or a denied prompt ended the turn (Claude Code 2.1.335+; no Stop comes)
+            s.status, s.since, s.wait_for, s.icon, s.action = "idle", now, None, None, None
+            s.pending.clear()
         elif name == "StopFailure":
             s.status, s.since, s.wait_for, s.icon, s.action = "error", now, None, None, None
         return s
