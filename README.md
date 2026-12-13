@@ -252,12 +252,54 @@ The new version loads in the next Claude Code session (or right away after `/rel
 
 The first command puts your own status line back; do it before uninstalling.
 
+## The stand
+
+A 3D-printed desk stand, so the board sits like a real device instead of lying on the table. Everything is in
+[`enclosure/`](enclosure/): print files, drawings and an assembly guide.
+
+<p align="center">
+  <img src="enclosure/assembly/img/00_cover.png" width="640" alt="The assembled stand: a tilting frame with the board in it, tilt buttons on the sides">
+</p>
+
+- **Tilts from 90° to 45°** in 9° steps (90 / 81 / 72 / 63 / 54 / 45°). Press the two buttons on the sides, tilt the
+  screen, let go: it locks. A toothed clutch holds it, no friction and no screws.
+- **The board lives in a swappable module.** The board is screwed into its own small tray with a cover, and the
+  module is held in the stand by magnets. To change the display, the colour or the look, you pull the module out
+  (take the back panel off, pull it back) and push another one in. The stand stays as it is.
+- **Closed and tidy.** The USB-C cable goes into the board from below, through the tilt axis, and leaves at the back.
+- **Weighted and non-slip**: weights inside the base, rubber feet.
+- Printed in PETG on an ordinary printer; each part can be a different colour.
+
+<p align="center">
+  <img src="enclosure/assembly/img/view_back.png" width="420" alt="Back view: the back panel on magnets and the cable exit">
+  <img src="enclosure/assembly/img/04_how_clutch_works.png" width="420" alt="The tilt lock: a toothed button in a toothed cheek">
+</p>
+
+**What to buy** (besides the plastic):
+
+| What | How many |
+|---|---|
+| Neodymium magnets Ø5 × 2 mm | **28** (22 in the stand, 6 in the module tray) |
+| Stainless steel rod Ø2 mm (AISI 304) | ~125 mm: 10 pins of 12 mm |
+| Compression spring, wire 0.4, Ø5, 30 mm long | 2 |
+| Rubber cylinder damper 10 × 3.5 mm | 4 |
+| Adhesive-backed weight 19.35 × 9.61 × 4.8 mm, 5 g | 6 |
+| Cyanoacrylate glue, a Ø2 mm drill bit, the USB-C cable that came with the board | 1 each |
+
+No bearings are needed: the tilt lock is printed plastic teeth plus the steel pins.
+
+Step-by-step assembly, print settings and a troubleshooting table are in
+[`enclosure/assembly/ASSEMBLY.md`](enclosure/assembly/ASSEMBLY.md) (Russian) and in the picture booklet
+[`agent-display-stand_assembly_guide.pdf`](enclosure/assembly/agent-display-stand_assembly_guide.pdf).
+The pictures there are labelled in Russian, but they are easy to follow without the text. More in
+[`enclosure/README.md`](enclosure/README.md).
+
 ## Hardware
 
 - ESP32-2432S028 "Cheap Yellow Display", two-port version (micro-USB + USB-C).
   Either port works; if the board doesn't show up, try another cable.
 - Resistive touch — a stylus or fingernail works best.
-- Printable case: see [`enclosure/`](enclosure/).
+- Stand: see [The stand](#the-stand).
 
 ## Repository layout
 
@@ -267,13 +309,8 @@ plugin/                           the Claude Code plugin: hooks, hub, status lin
 firmware/                         board firmware (PlatformIO + Arduino + LVGL 9 + LovyanGFX)
 design/                           interactive mockup of the screens — open index.html in a browser
 docs/protocol.md                  JSON format hub → board
-enclosure/                        3D-printable case
+enclosure/                        3D-printable stand: models, drawings, assembly guide
 ```
-
-## Coming soon
-
-- **3D-printable case**: models to print (STL / 3MF / STEP) and dimensioned drawings of the board, in
-  [`enclosure/`](enclosure/).
 
 ## License
 
