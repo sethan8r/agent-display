@@ -273,3 +273,9 @@ Checks after fixes: no static interference; tilt sweep touches only at the stops
 Assembly images and PDF in assembly/ re-rendered from the fixed geometry.
 
 - Steel pins unified (2026-12-10): all 10 pins are 2x12 mm +-0.2 (cut by hand). Dowel holes frame/drum deepened to 6.5 per side (dpin_depth) so a 12.2 pin cannot hold the glue seam open; drive pins go to the bottom of the 6 mm drum hole, stick out 5.8..6.2: engagement in button 1.3..1.7 mm, clearance to hole bottom with button fully pressed 0.11..0.51 mm.
+
+## After first assembly (2026-12-16)
+- Buttons did not release: release needs press > teeth engagement (2.4) but head stuck out only 2.0. Now btn_ring 1.4 (teeth cut on the head side), head sticks out btn_out 3 mm; checked: locked at press 0..1.3, free from 1.5, full press 3.0 = button meets washer, head flush. Pin holes btn_pin_hole 2.8 (2.1 printed too tight; play accepted by user).
+- Base: "plug pass-through" 12.4 x 21.5 vertical opening under the drum so the USB-C plug (10.9 x 6.5) passes up to the module.
+- Base: 4 more weight sections at the back (y 58..80.6, beside the cable slot), same pause 6.4 -> 10 sections total.
+- Reprint: buttons x2, base_centre.
